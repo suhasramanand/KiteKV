@@ -1,0 +1,6 @@
+# Go coverage outputs
+coverage.out
+coverage.*.out
+
+# Binaries
+/kitekvd
