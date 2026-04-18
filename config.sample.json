@@ -1,0 +1,11 @@
+{
+  "addr": ":6379",
+  "max_conns": 10000,
+  "read_timeout": "5m",
+  "write_timeout": "1m",
+  "aof_path": "",
+  "append_fsync": "everysec",
+  "metrics_addr": ":2112",
+  "log_json": false,
+  "max_keys": 0
+}
