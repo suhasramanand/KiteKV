@@ -1,0 +1,17 @@
+services:
+  kitekvd:
+    build: .
+    ports:
+      - "6379:6379"
+      - "2112:2112"
+    environment:
+      KITEKV_ADDR: ":6379"
+      KITEKV_METRICS_ADDR: ":2112"
+      KITEKV_AOF_PATH: "/data/kitek.aof"
+      KITEKV_APPEND_FSYNC: "everysec"
+      KITEKV_LOG_JSON: "true"
+    volumes:
+      - kitekv-data:/data
+
+volumes:
+  kitekv-data:
