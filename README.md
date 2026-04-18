@@ -26,6 +26,10 @@ Recorded **benchmarks** (latency, implied ops/s, allocations) and **coverage** t
 ./scripts/metrics.sh
 ```
 
+## Architecture visual site
+
+Interactive diagrams (Mermaid) and a guided tour of flows: open [`web/`](web/) in a browser after `make web-serve` or `cd web && python3 -m http.server 8765`. Design notes: [`web/DESIGN.md`](web/DESIGN.md).
+
 ## Docs
 
 - **Metrics (benchmarks & coverage):** [`docs/metrics.md`](docs/metrics.md)
@@ -43,5 +47,6 @@ Recorded **benchmarks** (latency, implied ops/s, allocations) and **coverage** t
 | [`cmd/kitekvd`](cmd/kitekvd) | Server entrypoint (`main`) |
 | [`internal/`](internal/) | Libraries: config, protocol (RESP), store, server, persistence, metrics |
 | [`test/integration`](test/integration) | Black-box tests against a real listener |
+| [`web/`](web/) | Static visual architecture site (HTML/CSS/JS + Mermaid) |
 | [`docs/`](docs/) | ADRs, architecture notes, runbooks |
 | [`go.mod`](go.mod) | Go module definition (`module kitek`) |

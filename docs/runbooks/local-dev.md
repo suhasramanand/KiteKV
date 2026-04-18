@@ -79,6 +79,17 @@ redis-cli -p 6380 GET foo
 go test -race ./...
 ```
 
+## Architecture visual site
+
+From repo root, serve the static site under [`web/`](../../web/) (diagrams need a local HTTP origin for the Mermaid CDN):
+
+```bash
+make web-serve
+# open http://localhost:8765
+```
+
+See [`web/DESIGN.md`](../../web/DESIGN.md) for UX/UI intent.
+
 ## Further reading
 
 - [System overview](../architecture/system-overview.md)

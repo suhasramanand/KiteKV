@@ -10,17 +10,14 @@ flowchart TB
     A6[ADR 0006 HTTP metrics]
     A7[ADR 0007 Config max-keys]
   end
-  subgraph Serving["Model serving"]
-    A1[ADR 0001 Triton]
-  end
-  subgraph Proposed["Proposed not tied to kitekvd"]
+  subgraph Proposed["Proposed"]
     A2[ADR 0002 KV cache]
     A3[ADR 0003 Request batching]
   end
-  A3 -.-> A1
 ```
 
-- [ADR 0001: Use Triton for Model Serving](./0001-use-triton-for-inference.md)
+ADR 0001 was a removed placeholder; numbering continues at 0002.
+
 - [ADR 0002: KV Cache Strategy](./0002-kv-cache-strategy.md)
 - [ADR 0003: Request Batching Model](./0003-request-batching-model.md)
 - [ADR 0004: KiteKV RESP2 subset and TCP handler](./0004-kitek-resp2-subset-and-tcp-handler.md)

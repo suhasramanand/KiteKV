@@ -1,4 +1,4 @@
-.PHONY: test bench race fuzz run metrics build cli
+.PHONY: test bench race fuzz run metrics build cli web-serve
 
 # Optional: KITEKV_CONFIG=config.sample.json (JSON defaults; env vars override file.)
 test:
@@ -24,3 +24,6 @@ run:
 
 metrics:
 	KITEKV_METRICS_ADDR=:2112 go run ./cmd/kitekvd
+
+web-serve:
+	cd web && python3 -m http.server 8765
