@@ -90,6 +90,8 @@ make web-serve
 
 See [`web/DESIGN.md`](../../web/DESIGN.md) for UX/UI intent.
 
+**Documentation pages** (same static server): open **`/docs/`** or [`web/docs/index.html`](../../web/docs/index.html) for quickstart, configuration, command reference, and links into the repo `docs/` tree.
+
 ## Further reading
 
 - [System overview](../architecture/system-overview.md)

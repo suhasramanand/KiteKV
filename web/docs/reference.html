@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Command reference — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Command reference</h1>
+        <p class="doc-lead">Commands accepted over RESP2 as a bulk-string array. This is a <strong>subset</strong> of Redis—not every Redis command exists.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Plain meaning</th>
+              <th>Reply shape (short)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>PING</code></td>
+              <td>Health check; optional message echoed.</td>
+              <td><code>+PONG</code> or bulk string</td>
+            </tr>
+            <tr>
+              <td><code>SET key value</code></td>
+              <td>Store a string value under a name.</td>
+              <td><code>+OK</code></td>
+            </tr>
+            <tr>
+              <td><code>GET key</code></td>
+              <td>Read a value; missing or expired → “no value”.</td>
+              <td>Bulk string or null bulk</td>
+            </tr>
+            <tr>
+              <td><code>DEL key …</code></td>
+              <td>Remove one or more keys.</td>
+              <td>Integer count deleted</td>
+            </tr>
+            <tr>
+              <td><code>EXISTS key</code></td>
+              <td>Whether a key is present and not expired.</td>
+              <td><code>0</code> or <code>1</code></td>
+            </tr>
+            <tr>
+              <td><code>EXPIRE key seconds</code></td>
+              <td>Set a time limit on an existing key.</td>
+              <td><code>1</code> if set, <code>0</code> if key missing/expired</td>
+            </tr>
+            <tr>
+              <td><code>TTL key</code></td>
+              <td>Seconds left to live, or signals “no TTL” / “no key”.</td>
+              <td>Integer per Redis-style TTL rules</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Implementation lives in <code>internal/store</code> in the repository.</p>
+
+        <div class="doc-callout">
+          <strong>Wire protocol scope</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0004-kitek-resp2-subset-and-tcp-handler.md" rel="noopener noreferrer" target="_blank">ADR 0004: RESP2 subset and TCP handler →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configuration — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Configuration</h1>
+        <p class="doc-lead">KiteKV reads <strong>defaults</strong>, then an optional <strong>JSON file</strong>, then <strong>environment variables</strong>. If both file and env set the same knob, <strong>the environment wins</strong>.</p>
+
+        <h2>CLI and file</h2>
+        <ul>
+          <li><code>-config /path/to.json</code> — path to JSON settings (see sample in repo: <code>config.sample.json</code>).</li>
+          <li><code>KITEKV_CONFIG</code> — used as the default for <code>-config</code> when you do not pass the flag.</li>
+        </ul>
+
+        <h2>Common environment variables</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>KITEKV_ADDR</code></td>
+              <td>TCP listen address (default <code>:6379</code>).</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_AOF_PATH</code></td>
+              <td>If set, append-only log file path for durability.</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_APPEND_FSYNC</code></td>
+              <td><code>always</code>, <code>everysec</code>, or <code>no</code> — how often the OS is asked to flush the log.</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_METRICS_ADDR</code></td>
+              <td>If set (e.g. <code>:2112</code>), exposes <code>GET /metrics</code> for Prometheus-style scraping.</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_MAX_KEYS</code></td>
+              <td>Cap on distinct keys; excess <code>SET</code> may evict another key (see ADR 0007).</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_MAX_CONNS</code></td>
+              <td>Maximum concurrent TCP clients.</td>
+            </tr>
+            <tr>
+              <td><code>KITEKV_LOG_JSON</code></td>
+              <td><code>true</code> / <code>1</code> for JSON logs on stdout.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-callout">
+          <strong>Full detail</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0007-runtime-configuration-and-max-keys.md" rel="noopener noreferrer" target="_blank">ADR 0007: runtime configuration and max-keys →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

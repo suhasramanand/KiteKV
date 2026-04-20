@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Persistence (AOF) — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Persistence (append-only log)</h1>
+        <p class="doc-lead">
+          When you set <code>KITEKV_AOF_PATH</code>, successful writes can be appended to a <strong>log file</strong> on disk. After a restart, the server reads that log from the beginning and replays commands into an empty in-memory table—similar in spirit to Redis AOF, but not the same file format.
+        </p>
+
+        <h2>Record shape (simple view)</h2>
+        <p>Each record has a small fixed header plus a payload that itself contains the full command in RESP form:</p>
+        <ol>
+          <li>Four-byte magic <code>KTA1</code></li>
+          <li>Four-byte big-endian length</li>
+          <li>That many bytes: one RESP command array</li>
+        </ol>
+
+        <h2>Durability vs speed</h2>
+        <p><code>KITEKV_APPEND_FSYNC</code> controls how often the process asks the OS to flush the file:</p>
+        <ul>
+          <li><strong>always</strong> — strongest single-machine durability; higher latency per write.</li>
+          <li><strong>everysec</strong> — a timer syncs about once a second; common compromise.</li>
+          <li><strong>no</strong> — fastest; relies on the OS page cache (weakest).</li>
+        </ul>
+
+        <h2>Crash recovery</h2>
+        <p>
+          If the file ends mid-record (for example a crash during write), replay uses offset-based reads and <strong>truncates</strong> the incomplete tail to the last good record. Frames that do not decode as valid RESP command arrays may be <strong>skipped</strong> so earlier good data still loads.
+        </p>
+
+        <div class="doc-callout">
+          <strong>Full specification</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0005-kitek-append-only-log-format-and-durability.md" rel="noopener noreferrer" target="_blank">ADR 0005: append-only log format and durability →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

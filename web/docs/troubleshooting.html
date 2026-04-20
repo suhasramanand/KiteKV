@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Troubleshooting — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Troubleshooting</h1>
+        <p class="doc-lead">A short checklist before you dig into logs or GitHub issues.</p>
+
+        <h2>Clients cannot connect</h2>
+        <ul>
+          <li>Is the process running? (<code>PING</code> via <code>redis-cli</code> or a TCP check to <code>KITEKV_ADDR</code>.)</li>
+          <li>Firewall or wrong host/port?</li>
+          <li>Did you hit <code>KITEKV_MAX_CONNS</code>? New accepts may be rejected until a client disconnects.</li>
+        </ul>
+
+        <h2>AOF / disk problems</h2>
+        <ul>
+          <li>If <code>KITEKV_AOF_PATH</code> is set, ensure the disk is not full and inodes are available.</li>
+          <li><code>appendfsync=always</code> increases write load—watch latency and disk queues.</li>
+        </ul>
+
+        <h2>Observability</h2>
+        <ul>
+          <li>Enable <code>KITEKV_METRICS_ADDR</code> and scrape <code>/metrics</code> for error counts and latency.</li>
+          <li>Structured logs: set <code>KITEKV_LOG_JSON=true</code> for JSON lines on stdout.</li>
+        </ul>
+
+        <div class="doc-callout">
+          <strong>Longer runbooks</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/runbooks/incident-response.md" rel="noopener noreferrer" target="_blank">Incident response →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/runbooks/deployment.md" rel="noopener noreferrer" target="_blank">Deployment →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

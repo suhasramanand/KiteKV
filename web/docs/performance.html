@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Performance — KiteKV</title>
+    <meta name="description" content="Benchmarks, what they mean, where the time goes, and how to iterate like a real systems project." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Performance</h1>
+        <p class="doc-lead">
+          The goal is a credible systems narrative: <strong>measure → explain → improve</strong>. KiteKV includes micro-benchmarks, an end-to-end TCP benchmark, and a metrics dashboard page.
+        </p>
+
+        <h2>Benchmark layers</h2>
+        <ul>
+          <li><strong>Store micro-benchmarks</strong>: in-process command handlers writing replies to <code>io.Discard</code>.</li>
+          <li><strong>Protocol micro-benchmarks</strong>: RESP encode/decode hot paths.</li>
+          <li><strong>TCP benchmark</strong>: real listener + handler stack over loopback (one new connection per iteration in the recorded snapshot).</li>
+        </ul>
+
+        <h2>What the numbers mean (common traps)</h2>
+        <ul>
+          <li><strong>ns/op</strong> from Go benchmarks is single-threaded per goroutine; it is not multi-client throughput.</li>
+          <li>The TCP benchmark includes connection setup costs if each iteration creates a new connection.</li>
+          <li>Allocation metrics (<code>B/op</code>, <code>allocs/op</code>) often dominate tail latency under load; reducing them can matter as much as raw CPU time.</li>
+        </ul>
+
+        <h2>Where time goes (today)</h2>
+        <ul>
+          <li><strong>RESP decoding</strong> is heavier than encoding in the current snapshot.</li>
+          <li><strong>Per-command allocations</strong> are visible in the benchmark tables and charts.</li>
+          <li><strong>Locking</strong>: the store uses a coarse <code>sync.RWMutex</code>; sharding is a future, evidence-driven optimization.</li>
+        </ul>
+
+        <h2>How to iterate like a product</h2>
+        <ol>
+          <li>Reproduce baseline using <code>scripts/metrics.sh</code>.</li>
+          <li>Pick one hotspot (decoder allocations, reply buffers, AOF sync tail) and change one thing.</li>
+          <li>Re-run and record before/after in <code>docs/metrics.md</code> (plus graphs on <a href="metrics.html">Metrics &amp; charts</a>).</li>
+        </ol>
+
+        <div class="doc-callout">
+          <strong>Artifacts</strong>
+          <a href="metrics.html">Metrics &amp; charts →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/metrics.md" rel="noopener noreferrer" target="_blank">docs/metrics.md →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/runbooks/benchmarks-and-coverage.md" rel="noopener noreferrer" target="_blank">Runbook →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

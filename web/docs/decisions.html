@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design decisions (ADRs) — KiteKV</title>
+    <meta name="description" content="A product-style summary of the core architecture decisions behind KiteKV." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Design decisions</h1>
+        <p class="doc-lead">
+          KiteKV records its core trade-offs as Architecture Decision Records (ADRs) so behavior stays explicit and reviewable over time.
+        </p>
+
+        <h2>Accepted decisions (shape the implementation today)</h2>
+        <ul>
+          <li>
+            <strong>RESP2 + goroutine-per-connection TCP handler</strong>
+            — supports <code>redis-cli</code>, incremental decoding, timeouts, and max-connections.
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0004-kitek-resp2-subset-and-tcp-handler.md" rel="noopener noreferrer" target="_blank">ADR 0004</a>)
+          </li>
+          <li>
+            <strong>Framed append-only log (KTA1 + length + RESP payload)</strong>
+            — binary-safe WAL replay with configurable fsync policy.
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0005-kitek-append-only-log-format-and-durability.md" rel="noopener noreferrer" target="_blank">ADR 0005</a>)
+          </li>
+          <li>
+            <strong>Prometheus text exposition on GET /metrics</strong>
+            — minimal dependency footprint, counters + histograms.
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0006-http-prometheus-text-metrics.md" rel="noopener noreferrer" target="_blank">ADR 0006</a>)
+          </li>
+          <li>
+            <strong>Config precedence and max-keys capacity bound</strong>
+            — JSON defaults + env overrides; bounded growth via random eviction.
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0007-runtime-configuration-and-max-keys.md" rel="noopener noreferrer" target="_blank">ADR 0007</a>)
+          </li>
+        </ul>
+
+        <h2>Proposed decisions (future work)</h2>
+        <ul>
+          <li>
+            <strong>KV cache strategy</strong>
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0002-kv-cache-strategy.md" rel="noopener noreferrer" target="_blank">ADR 0002</a>)
+          </li>
+          <li>
+            <strong>Request batching model</strong>
+            (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0003-request-batching-model.md" rel="noopener noreferrer" target="_blank">ADR 0003</a>)
+          </li>
+        </ul>
+
+        <div class="doc-callout">
+          <strong>Browse all ADRs</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/adr" rel="noopener noreferrer" target="_blank">docs/adr/ on GitHub →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

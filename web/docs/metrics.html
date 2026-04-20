@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Metrics, Prometheus & charts — KiteKV</title>
+    <meta
+      name="description"
+      content="Every KiteKV Prometheus metric, histogram buckets, and benchmark graphs in one place."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <link rel="stylesheet" href="../metrics-charts.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose metrics-dashboard">
+        <h1>Metrics & benchmarks</h1>
+        <p class="doc-lead">
+          Everything exposed on <code>GET /metrics</code> when <code>KITEKV_METRICS_ADDR</code> is set, plus benchmark and coverage visuals from the same snapshot as
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/metrics.md" rel="noopener noreferrer" target="_blank">docs/metrics.md</a>. Numbers are
+          environment-specific—use them as a baseline to reproduce, not a SLA.
+        </p>
+
+        <p class="metrics-subhead">
+          Snapshot: 2026-04-18 · <code>go1.25.5 darwin/arm64</code> · bench flags <code>-benchmem -benchtime=300ms -count=1</code>
+        </p>
+
+        <h2 id="prometheus">Prometheus: every series name</h2>
+        <p>
+          Text format is <strong>0.0.4</strong>-style (<a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0006-http-prometheus-text-metrics.md" rel="noopener noreferrer" target="_blank">ADR 0006</a>). Source:
+          <code>internal/metrics/metrics.go</code>.
+        </p>
+
+        <h3>Counters</h3>
+        <table class="metrics-compact">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>kitekv_connections_accepted_total</td>
+              <td>TCP connections accepted (lifetime).</td>
+            </tr>
+            <tr>
+              <td>kitekv_commands_processed_total</td>
+              <td>Commands parsed and dispatched.</td>
+            </tr>
+            <tr>
+              <td>kitekv_command_errors_total</td>
+              <td>Protocol or handler errors.</td>
+            </tr>
+            <tr>
+              <td>kitekv_keys_expired_total</td>
+              <td>Keys removed due to TTL.</td>
+            </tr>
+            <tr>
+              <td>kitekv_keys_evicted_total</td>
+              <td>Keys removed due to <code>max_keys</code> eviction.</td>
+            </tr>
+            <tr>
+              <td>kitekv_tcp_bytes_read_total</td>
+              <td>Bytes read from clients (wrapped <code>net.Conn</code>).</td>
+            </tr>
+            <tr>
+              <td>kitekv_tcp_bytes_written_total</td>
+              <td>Bytes written to clients.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>kitekv_commands_total (counter, labeled)</h3>
+        <p>Label <code>type</code> is one of:</p>
+        <div class="metrics-pill-row" aria-label="command types">
+          <span class="metrics-pill">ping</span>
+          <span class="metrics-pill">set</span>
+          <span class="metrics-pill">get</span>
+          <span class="metrics-pill">del</span>
+          <span class="metrics-pill">exists</span>
+          <span class="metrics-pill">expire</span>
+          <span class="metrics-pill">ttl</span>
+          <span class="metrics-pill">other</span>
+        </div>
+
+        <h3>Gauges</h3>
+        <table class="metrics-compact">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>kitekv_active_handlers</td>
+              <td>Connections currently inside <code>handleConn</code>.</td>
+            </tr>
+            <tr>
+              <td>kitekv_keys_current</td>
+              <td><code>Store.Len()</code> at scrape time.</td>
+            </tr>
+            <tr>
+              <td>kitekv_goroutines</td>
+              <td><code>runtime.NumGoroutine()</code> snapshot.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="histograms">Histograms</h3>
+        <table class="metrics-compact">
+          <thead>
+            <tr>
+              <th>Family</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>kitekv_request_duration_seconds_*</td>
+              <td>Wall time from parse through successful handler (per observation).</td>
+            </tr>
+            <tr>
+              <td>kitekv_aof_append_duration_seconds_*</td>
+              <td>Wall time per AOF <code>Append</code> (includes <code>Sync</code> when policy is <code>always</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Each histogram emits cumulative <code>_bucket{le="…"}</code> samples, then <code>_sum</code> (seconds) and <code>_count</code>. Bucket upper bounds (seconds):</p>
+        <table class="metrics-compact">
+          <thead>
+            <tr>
+              <th><code>le</code></th>
+              <th>Human-readable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>5e-05</td>
+              <td>50 µs</td>
+            </tr>
+            <tr>
+              <td>0.0001</td>
+              <td>100 µs</td>
+            </tr>
+            <tr>
+              <td>0.00025</td>
+              <td>250 µs</td>
+            </tr>
+            <tr>
+              <td>0.0005</td>
+              <td>500 µs</td>
+            </tr>
+            <tr>
+              <td>0.001</td>
+              <td>1 ms</td>
+            </tr>
+            <tr>
+              <td>0.0025</td>
+              <td>2.5 ms</td>
+            </tr>
+            <tr>
+              <td>0.005</td>
+              <td>5 ms</td>
+            </tr>
+            <tr>
+              <td>0.01</td>
+              <td>10 ms</td>
+            </tr>
+            <tr>
+              <td>0.025</td>
+              <td>25 ms</td>
+            </tr>
+            <tr>
+              <td>0.05</td>
+              <td>50 ms</td>
+            </tr>
+            <tr>
+              <td>0.1</td>
+              <td>100 ms</td>
+            </tr>
+            <tr>
+              <td>0.25</td>
+              <td>250 ms</td>
+            </tr>
+            <tr>
+              <td>0.5</td>
+              <td>500 ms</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>1 s</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>2 s</td>
+            </tr>
+            <tr>
+              <td>+Inf</td>
+              <td>All observations</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <pre class="code">KITEKV_METRICS_ADDR=:2112 go run ./cmd/kitekvd &amp;
+curl -s localhost:2112/metrics | head -40</pre>
+
+        <h2 id="highlights">At a glance</h2>
+        <div class="metrics-kpi-grid" aria-label="Key benchmark highlights">
+          <article class="metrics-kpi">
+            <p class="metrics-kpi-label">Store ping</p>
+            <p class="metrics-kpi-value">354<span style="font-size:1rem;font-weight:600"> ns/op</span></p>
+            <p class="metrics-kpi-hint">≈ 2.82M ops/s single-thread (in-process, discard writer)</p>
+          </article>
+          <article class="metrics-kpi">
+            <p class="metrics-kpi-label">TCP SET+GET pair</p>
+            <p class="metrics-kpi-value">81.1<span style="font-size:1rem;font-weight:600"> µs/op</span></p>
+            <p class="metrics-kpi-hint">New loopback connection each iter · <code>BenchmarkTCP_SetGet</code></p>
+          </article>
+          <article class="metrics-kpi">
+            <p class="metrics-kpi-label">Codec encode</p>
+            <p class="metrics-kpi-value">86<span style="font-size:1rem;font-weight:600"> ns/op</span></p>
+            <p class="metrics-kpi-hint"><code>EncodeArrayOfBulkStrings</code> · 120 B/op</p>
+          </article>
+          <article class="metrics-kpi">
+            <p class="metrics-kpi-label">Integration coverage</p>
+            <p class="metrics-kpi-value">65.5%</p>
+            <p class="metrics-kpi-hint">Statements in <code>./internal/...</code> when tests use <code>-coverpkg</code></p>
+          </article>
+        </div>
+
+        <h2 id="bars">Benchmark bars (same snapshot)</h2>
+        <p>Horizontal bars scale within each chart (not comparable across charts).</p>
+
+        <div class="metrics-hbar-block">
+          <h3>Store · latency (ns/op)</h3>
+          <div class="metrics-hbar-rows">
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Ping</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 354.4; --max: 1500"></div></div>
+              <span class="metrics-hbar-val">354.4</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Set</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 396.9; --max: 1500"></div></div>
+              <span class="metrics-hbar-val">396.9</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Get hit</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 520.1; --max: 1500"></div></div>
+              <span class="metrics-hbar-val">520.1</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Get miss</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 363.1; --max: 1500"></div></div>
+              <span class="metrics-hbar-val">363.1</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Set+Get</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 1364; --max: 1500"></div></div>
+              <span class="metrics-hbar-val">1364</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-hbar-block">
+          <h3>Protocol · latency (ns/op)</h3>
+          <div class="metrics-hbar-rows">
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Encode</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 86.29; --max: 500"></div></div>
+              <span class="metrics-hbar-val">86.29</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">Decode</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 443.6; --max: 500"></div></div>
+              <span class="metrics-hbar-val">443.6</span>
+            </div>
+            <div class="metrics-hbar-row">
+              <span class="metrics-hbar-label">ReadArr</span>
+              <div class="metrics-hbar-track"><div class="metrics-hbar-fill" style="--v: 462.1; --max: 500"></div></div>
+              <span class="metrics-hbar-val">462.1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-donut-wrap">
+          <div class="metrics-donut" style="--pct: 65.5" role="img" aria-label="Coverage 65.5 percent">
+            <div class="metrics-donut-inner"><strong>65.5%</strong><span>covered</span></div>
+          </div>
+          <p class="metrics-donut-copy">
+            Integration tests with <code>-coverpkg=./internal/...</code> attribute work across <code>internal/server</code>, <code>internal/store</code>,
+            <code>internal/protocol</code>, <code>internal/persistence</code>, and more. See the per-package table in the repo write-up.
+          </p>
+        </div>
+
+        <h2 id="charts">Interactive charts</h2>
+        <p>Rendered with Mermaid (<code>xychart-beta</code> and pie). Toggle light/dark above—charts redraw to match.</p>
+
+        <div class="metrics-chart-grid">
+          <article class="metrics-mermaid-card">
+            <h3>Store · ns/op</h3>
+            <div class="metrics-mermaid-host" id="m-chart-store-ns"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>Store · Mops</h3>
+            <div class="metrics-mermaid-host" id="m-chart-store-mops"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>RESP codec · ns/op</h3>
+            <div class="metrics-mermaid-host" id="m-chart-protocol-ns"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>SET+GET · store vs TCP</h3>
+            <div class="metrics-mermaid-host" id="m-chart-setget"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>Store · B/op</h3>
+            <div class="metrics-mermaid-host" id="m-chart-store-b"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>Protocol · B/op</h3>
+            <div class="metrics-mermaid-host" id="m-chart-protocol-b"></div>
+          </article>
+          <article class="metrics-mermaid-card">
+            <h3>Coverage split</h3>
+            <div class="metrics-mermaid-host" id="m-chart-coverage-pie"></div>
+          </article>
+        </div>
+
+        <h2 id="tables">Micro-benchmark tables</h2>
+        <h3>Store (<code>internal/store</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>ns/op</th>
+              <th>≈ ops/s</th>
+              <th>B/op</th>
+              <th>allocs/op</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>BenchmarkPing</code></td>
+              <td>354.4</td>
+              <td>2.82M</td>
+              <td>4177</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkSet</code></td>
+              <td>396.9</td>
+              <td>2.52M</td>
+              <td>4177</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkGetHit</code></td>
+              <td>520.1</td>
+              <td>1.92M</td>
+              <td>4169</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkGetMiss</code></td>
+              <td>363.1</td>
+              <td>2.75M</td>
+              <td>4160</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkSetGet</code></td>
+              <td>1364</td>
+              <td>0.73M pairs/s</td>
+              <td>8347</td>
+              <td>6</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Protocol (<code>internal/protocol</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>ns/op</th>
+              <th>≈ ops/s</th>
+              <th>B/op</th>
+              <th>allocs/op</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>BenchmarkEncodeArrayOfBulkStrings</code></td>
+              <td>86.29</td>
+              <td>11.6M</td>
+              <td>120</td>
+              <td>4</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkDecodeCommandPayload</code></td>
+              <td>443.6</td>
+              <td>2.25M</td>
+              <td>4360</td>
+              <td>11</td>
+            </tr>
+            <tr>
+              <td><code>BenchmarkReadArrayOfBulkStrings</code></td>
+              <td>462.1</td>
+              <td>2.16M</td>
+              <td>4312</td>
+              <td>10</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>TCP (<code>test/integration</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>ns/op</th>
+              <th>≈ SET+GET pairs/s</th>
+              <th>B/op</th>
+              <th>allocs/op</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>BenchmarkTCP_SetGet</code></td>
+              <td>81,113</td>
+              <td>12.3k</td>
+              <td>18,026</td>
+              <td>59</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-callout">
+          <strong>Reproduce &amp; full narrative</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/metrics.md" rel="noopener noreferrer" target="_blank">docs/metrics.md →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/scripts/metrics.sh" rel="noopener noreferrer" target="_blank">scripts/metrics.sh →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/runbooks/benchmarks-and-coverage.md" rel="noopener noreferrer" target="_blank">Runbook →</a>
+        </div>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script src="../docs-nav.js"></script>
+    <script src="../metrics-page.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

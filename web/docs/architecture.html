@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Architecture</h1>
+        <p class="doc-lead">
+          KiteKV is one <strong>Go process</strong>: a TCP front door, a RESP codec, an in-memory store with locks, optional append-only persistence, and optional HTTP metrics. There is no separate database process.
+        </p>
+
+        <h2>In one sentence per box</h2>
+        <ul>
+          <li><strong>cmd/kitekvd</strong> — loads config, catches shutdown signals, starts the server.</li>
+          <li><strong>internal/server</strong> — accepts connections, one goroutine per client, timeouts, graceful shutdown.</li>
+          <li><strong>internal/protocol</strong> — turns bytes into command arrays and replies into RESP bytes.</li>
+          <li><strong>internal/store</strong> — authoritative map + TTL, command handlers, replay during startup.</li>
+          <li><strong>internal/persistence</strong> — framed append-only log format (<code>KTA1</code> + length + payload).</li>
+          <li><strong>internal/metrics</strong> — counters and histograms exposed as Prometheus text.</li>
+        </ul>
+
+        <h2>Diagrams and data paths</h2>
+        <p>
+          The <a href="../index.html">visual tour</a> has clickable flow tabs (read path, write path, startup, TTL, metrics). Markdown versions live under
+          <code>docs/architecture/</code> in the repo.
+        </p>
+
+        <div class="doc-callout">
+          <strong>Design records</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/adr" rel="noopener noreferrer" target="_blank">Browse ADRs on GitHub →</a>
+          — especially ADR 0004 (TCP/RESP), 0005 (AOF), 0006 (metrics), 0007 (config / max-keys).
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

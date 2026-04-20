@@ -8,9 +8,9 @@ A **static, no-build** microsite that helps visitors **understand** KiteKV in un
 
 | Person | Need |
 |--------|------|
-| **Reviewer / interviewer** | Trust that the project is real: clear architecture, flows, observability story. |
+| **Engineers** | Fast mental model: clear architecture, flows, and observability story. |
 | **New contributor** | Mental model before reading `internal/`; links into ADRs and code. |
-| **You (author)** | A single URL (or local `index.html`) to walk someone through the design. |
+| **Maintainers** | A single URL (or local `index.html`) to walk someone through the design. |
 
 ## Information architecture (single page)
 
@@ -34,21 +34,18 @@ A **static, no-build** microsite that helps visitors **understand** KiteKV in un
 
 ## Visual design system
 
-**Tone:** Calm **infra / terminal** aesthetic—dark canvas, cool accent, high readability. Avoid purple-gradient “AI startup” cliché.
+**Tone:** **Light by default** (paper-like slate background, white cards, teal accent)—approachable for mixed audiences. **Dark mode** is optional via header toggle; preference is stored in `localStorage` (`kitekv-theme`). Diagrams use Mermaid **neutral** (light) or **dark** theme variables to sit on the matching diagram panel background.
 
-| Token | Role |
-|-------|------|
-| **Background** | Deep cool gray `#0c0f14` (body), elevated surfaces `#141a22`. |
-| **Text** | Primary `#e8eaed`, muted `#8b98a8`, on-accent `#051014`. |
-| **Accent** | Cyan-teal `#2dd4bf` (links, active tab, key highlights). |
-| **Accent dim** | `rgba(45,212,191,0.12)` for chips and borders. |
-| **Warning / data** | Amber `#fbbf24` sparingly for “disk” or AOF callouts. |
-| **Font display** | **"DM Sans"** (Google Fonts)—geometric, readable, slightly technical. |
-| **Font mono** | **"JetBrains Mono"**—code and diagram labels feel at home. |
-| **Radius** | `12px` cards, `10px` buttons; **shadow** soft `0 8px 32px rgba(0,0,0,0.35)`. |
-| **Motion** | Tab fade `180ms`; respect `prefers-reduced-motion: reduce` → opacity only or instant. |
+| Token (light) | Role |
+|---------------|------|
+| **Background** | Soft cool gray page, white elevated surfaces. |
+| **Text** | Near-black body, slate muted secondary. |
+| **Accent** | Teal `#0d9488` (links, tabs, callouts). |
+| **Diagrams** | Light gray panel; Mermaid `neutral` tuned for readability. |
 
-**Diagrams:** Mermaid **dark** theme with tweaked `themeVariables` (primary text, line color, node fill) to match our palette so charts do not look pasted from another product.
+**Dual audience copy pattern:** each major block leads with **plain language** (what a non-engineer should take away), then optional **“Technical detail”** `<details>` or a second paragraph with jargon, code font, and ADR pointers.
+
+**Diagrams:** Re-rendered when switching light/dark so Mermaid colors stay legible on `--diagram-bg`.
 
 ## UI components (implemented)
 
@@ -64,6 +61,10 @@ A **static, no-build** microsite that helps visitors **understand** KiteKV in un
 
 Diagram text is **duplicated** from `docs/architecture/` intentionally kept in sync; when architecture changes, update `web/app.js` (or extract shared `.mmd` files in a follow-up).
 
+## Documentation pages (`web/docs/`)
+
+A **second surface** aimed at “product docs”: hub plus focused HTML pages (Quickstart, Configuration, Architecture, Persistence, Metrics, Troubleshooting, Command reference). Each page shares an injected **sidebar** (`docs-nav.js`) and **top bar** (link back to the visual tour, GitHub, theme toggle). Canonical long-form content remains in the repo `docs/` tree; these pages summarize and deep-link.
+
 ## Serving
 
-Static files only: `cd web && python3 -m http.server 8080` or any static host (GitHub Pages path `web/` if desired later).
+Static files only: `cd web && python3 -m http.server 8765` or any static host (GitHub Pages path `web/` if desired later). Use `/docs/` or `docs/index.html` for the documentation hub.

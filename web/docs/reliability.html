@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reliability & durability — KiteKV</title>
+    <meta name="description" content="Durability boundary, AOF fsync modes, crash recovery policy, and what KiteKV does not guarantee." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Reliability & durability</h1>
+        <p class="doc-lead">
+          KiteKV is a single-process system: reliability is mostly about <strong>correctness under failure</strong> (timeouts, partial writes, crash recovery) and making trade-offs explicit.
+        </p>
+
+        <h2>Trust and security boundary (v1)</h2>
+        <ul>
+          <li><strong>No auth, ACLs, or TLS</strong>. If a client can reach <code>KITEKV_ADDR</code>, it can issue any supported command.</li>
+          <li>This is not hardened for untrusted networks. Put it behind a trusted boundary or add an auth/TLS layer in front.</li>
+        </ul>
+
+        <h2>What is durable?</h2>
+        <p>
+          If you set <code>KITEKV_AOF_PATH</code>, successful mutating commands may be appended to a framed log. On restart, KiteKV replays the log into an empty in-memory table.
+          Durability is still <strong>single-node</strong> and depends on your disk and the chosen <code>appendfsync</code> policy.
+        </p>
+
+        <h2>Fsync policy</h2>
+        <p><code>KITEKV_APPEND_FSYNC</code> controls how aggressively the process asks the OS to flush the log:</p>
+        <ul>
+          <li><strong>always</strong>: sync after each record (highest latency, strongest single-machine durability story).</li>
+          <li><strong>everysec</strong>: background sync about once a second (bounded loss window on crash).</li>
+          <li><strong>no</strong>: rely on OS page cache (fastest, weakest).</li>
+        </ul>
+
+        <h2>Crash recovery behavior</h2>
+        <ul>
+          <li><strong>Truncated tail</strong>: if the file ends mid-record, replay truncates back to the last complete record.</li>
+          <li><strong>Bad payload</strong>: frames that have a valid length but don't decode as a RESP command array may be skipped so earlier good data still loads.</li>
+          <li><strong>Mid-file corruption</strong>: v1 does not implement a full resync scan; some corruption patterns are fatal (by design, to keep the implementation small).</li>
+        </ul>
+
+        <h2>What KiteKV does not guarantee</h2>
+        <ul>
+          <li>No replication, consensus, or multi-node safety. A machine loss can lose everything (unless you copy the AOF somewhere yourself).</li>
+          <li>No strong time semantics under wall-clock jumps: TTL uses wall clock (<code>time.Time</code>).</li>
+        </ul>
+
+        <div class="doc-callout">
+          <strong>Read next</strong>
+          <a href="persistence.html">Persistence (AOF) →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0005-kitek-append-only-log-format-and-durability.md" rel="noopener noreferrer" target="_blank">ADR 0005 (AOF) →</a>
+          ·
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/architecture/system-overview.md" rel="noopener noreferrer" target="_blank">System overview (boundaries) →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

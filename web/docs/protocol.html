@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Protocol (RESP2 over TCP) — KiteKV</title>
+    <meta name="description" content="KiteKV speaks a Redis-shaped wire protocol: RESP2 arrays of bulk strings over TCP." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Protocol</h1>
+        <p class="doc-lead">
+          KiteKV deliberately uses a <strong>Redis-shaped</strong> wire protocol so you can use familiar tools like <code>redis-cli</code>. v1 supports <strong>RESP2 only</strong>.
+        </p>
+
+        <h2>What the server accepts</h2>
+        <p>
+          Requests must be a top-level <strong>RESP array of bulk strings</strong> (command name + args). Other top-level types are rejected with a simple error.
+        </p>
+        <pre class="code">*1
+$4
+PING
+
+*3
+$3
+SET
+$5
+hello
+$5
+world
+</pre>
+
+        <h2>Reply shapes</h2>
+        <p>KiteKV uses Redis-like reply types where practical:</p>
+        <ul>
+          <li><strong>Simple string</strong> (<code>+OK</code>, <code>+PONG</code>)</li>
+          <li><strong>Error</strong> (<code>-ERR ...</code>)</li>
+          <li><strong>Integer</strong> (<code>:0</code>, <code>:1</code>, counts for <code>DEL</code>)</li>
+          <li><strong>Bulk string</strong> (values) and <strong>null bulk</strong> (missing key)</li>
+        </ul>
+
+        <h2>Connection model (Go-style)</h2>
+        <ul>
+          <li><strong>One goroutine per accepted TCP connection</strong>.</li>
+          <li>Incremental decoding via <code>bufio.Reader</code> because TCP is a stream (commands may arrive split across reads).</li>
+          <li>Per-command timeouts are enforced via read deadlines (and optional write deadlines) to avoid slow-client stalls.</li>
+          <li>Concurrent connection limit is enforced via a semaphore (<code>KITEKV_MAX_CONNS</code>).</li>
+        </ul>
+
+        <h2>Supported command surface</h2>
+        <p>
+          v1 supports a small, teachable subset: <code>PING</code>, <code>SET</code>, <code>GET</code>, <code>DEL</code>, <code>EXISTS</code>, <code>EXPIRE</code>, <code>TTL</code>. See the
+          <a href="reference.html">Command reference</a> for inputs and reply shapes.
+        </p>
+
+        <div class="doc-callout">
+          <strong>Authoritative decision</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/adr/0004-kitek-resp2-subset-and-tcp-handler.md" rel="noopener noreferrer" target="_blank">ADR 0004: RESP2 subset and TCP handler →</a>
+          ·
+          <a href="https://redis.io/docs/latest/develop/reference/protocol-spec/" rel="noopener noreferrer" target="_blank">RESP spec (Redis docs) →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

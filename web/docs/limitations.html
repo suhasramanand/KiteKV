@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Limitations & non-goals — KiteKV</title>
+    <meta name="description" content="An honest list of what KiteKV is not (yet): scope vs Redis, security boundary, and operational non-goals." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Limitations & non-goals</h1>
+        <p class="doc-lead">
+          KiteKV aims to be small and readable while still being “production-shaped” in the right ways. This page is explicit about scope: it is not a full Redis replacement.
+        </p>
+
+        <h2>Protocol & command surface</h2>
+        <ul>
+          <li><strong>RESP2 only</strong>. No RESP3 <code>HELLO</code>, push types, or client tracking.</li>
+          <li><strong>Small command subset</strong> only (see <a href="reference.html">Command reference</a>).</li>
+          <li>No pipelines/transactions semantics documented as a stable contract beyond “one command at a time per connection loop”.</li>
+        </ul>
+
+        <h2>Security boundary</h2>
+        <ul>
+          <li>No authentication, ACLs, or TLS in v1.</li>
+          <li>No multi-tenant isolation beyond optional <code>KITEKV_MAX_CONNS</code> and <code>KITEKV_MAX_KEYS</code>.</li>
+        </ul>
+
+        <h2>Durability & distribution</h2>
+        <ul>
+          <li><strong>No replication</strong>, cluster, Sentinel, or failover.</li>
+          <li>AOF is a Kite-native format (not compatible with Redis AOF/RDB tooling).</li>
+          <li>No snapshots/RDB; no compaction/rewrite in v1.</li>
+        </ul>
+
+        <h2>Operational gaps</h2>
+        <ul>
+          <li>No packaged Helm charts / Terraform / release automation in this repo.</li>
+          <li>Metrics exist, but the site does not ship a live Prometheus/Grafana stack by default.</li>
+        </ul>
+
+        <div class="doc-callout">
+          <strong>Source of truth</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/architecture/system-overview.md" rel="noopener noreferrer" target="_blank">System overview (non-goals) →</a>
+          ·
+          <a href="roadmap.html">Roadmap →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

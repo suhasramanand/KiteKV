@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentation — KiteKV</title>
+    <meta name="description" content="KiteKV documentation: quickstart, configuration, architecture, and links to the full repo docs." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Documentation</h1>
+        <p class="doc-lead">
+          Product-style docs for KiteKV: start here, then follow the pages on the left. The long-form sources of truth still live in the repository under
+          <code>docs/</code>—these pages summarize them and link out when you need every detail.
+        </p>
+
+        <div class="doc-card-row">
+          <article class="doc-card">
+            <h3>Quickstart</h3>
+            <p>Run the server, try a few commands, run tests.</p>
+            <a href="quickstart.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Configuration</h3>
+            <p>JSON file, environment variables, and caps like max keys.</p>
+            <a href="configuration.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Architecture</h3>
+            <p>How components fit together and where to read deeper.</p>
+            <a href="architecture.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Protocol</h3>
+            <p>RESP2 over TCP, reply shapes, and the Redis-shaped command contract.</p>
+            <a href="protocol.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Persistence</h3>
+            <p>Optional append-only file and what happens on restart.</p>
+            <a href="persistence.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Reliability</h3>
+            <p>Durability boundary, fsync modes, crash recovery policy, and guarantees.</p>
+            <a href="reliability.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Metrics &amp; charts</h3>
+            <p>Every Prometheus series, histogram buckets, KPI cards, and Mermaid graphs.</p>
+            <a href="metrics.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Performance</h3>
+            <p>How to benchmark, interpret numbers, and iterate like a systems project.</p>
+            <a href="performance.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Roadmap</h3>
+            <p>A credible evolution plan: correctness, allocations, persistence depth, sharding.</p>
+            <a href="roadmap.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Design decisions</h3>
+            <p>ADRs: protocol, AOF format, metrics surface, config precedence and max-keys.</p>
+            <a href="decisions.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Limitations</h3>
+            <p>Honest non-goals vs Redis: security boundary, distribution gaps, scope.</p>
+            <a href="limitations.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Troubleshooting</h3>
+            <p>When things go wrong: disk, connections, logs.</p>
+            <a href="troubleshooting.html">Open →</a>
+          </article>
+          <article class="doc-card">
+            <h3>Command reference</h3>
+            <p>Supported commands in one table.</p>
+            <a href="reference.html">Open →</a>
+          </article>
+        </div>
+
+        <h2>Visual tour</h2>
+        <p>
+          For diagrams and plain-language flows, use the
+          <a href="../index.html">interactive tour</a> (same look and theme toggle as this site).
+        </p>
+
+        <h2>On GitHub</h2>
+        <ul>
+          <li>
+            <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/adr" rel="noopener noreferrer" target="_blank">Architecture Decision Records (ADRs)</a>
+          </li>
+          <li>
+            <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/architecture" rel="noopener noreferrer" target="_blank">Architecture markdown</a>
+          </li>
+          <li>
+            <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/runbooks" rel="noopener noreferrer" target="_blank">Runbooks</a>
+          </li>
+        </ul>
+      </main>
+    </div>
+
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

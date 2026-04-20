@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quickstart — KiteKV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Quickstart</h1>
+        <p class="doc-lead">Get a server running on your machine in one command, then talk to it like you would to Redis.</p>
+
+        <h2>Run the server</h2>
+        <p>From the <strong>repository root</strong> (where <code>go.mod</code> lives):</p>
+        <pre class="code">go run ./cmd/kitekvd</pre>
+        <p>By default it listens on <strong>port 6379</strong>. If something else already uses that port, set another address, for example:</p>
+        <pre class="code">KITEKV_ADDR=":6380" go run ./cmd/kitekvd</pre>
+
+        <h2>Try a few commands</h2>
+        <p>With <a href="https://redis.io/docs/latest/develop/tools/cli/" rel="noopener noreferrer" target="_blank">redis-cli</a> installed:</p>
+        <pre class="code">redis-cli -p 6379 PING
+redis-cli -p 6379 SET hello world
+redis-cli -p 6379 GET hello</pre>
+        <p>The bundled <code>kitekvc</code> helper can do simple ping/get/set too—see <code>cmd/kitekvc</code> in the repo.</p>
+
+        <h2>Run the test suite</h2>
+        <pre class="code">go test -race ./...</pre>
+        <p>Integration tests start a real TCP listener in process under <code>test/integration/</code>.</p>
+
+        <div class="doc-callout">
+          <strong>Next</strong>
+          Configure JSON/env, metrics, and persistence on the <a href="configuration.html">Configuration</a> page. Full env table:
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/runbooks/local-dev.md" rel="noopener noreferrer" target="_blank">Local development runbook →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>

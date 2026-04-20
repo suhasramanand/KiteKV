@@ -4,3 +4,7 @@ coverage.*.out
 
 # Binaries
 /kitekvd
+
+# Vercel
+.vercel/
+.env.local

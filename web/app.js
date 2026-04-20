@@ -1,6 +1,5 @@
 /**
- * KiteKV visual site — Mermaid diagrams + tabs + light nav highlighting.
- * Diagram text mirrors docs/architecture (update both when flows change).
+ * KiteKV visual site — Mermaid diagrams, tabs, nav highlight, light/dark theme.
  */
 (function () {
   "use strict";
@@ -85,7 +84,68 @@
       Prom["Prometheus curl"] --> H`,
   };
 
+  const diagramIds = [
+    ["diagram-overview", diagrams.overview],
+    ["diagram-get", diagrams.get],
+    ["diagram-set", diagrams.set],
+    ["diagram-startup", diagrams.startup],
+    ["diagram-ttl", diagrams.ttl],
+    ["diagram-metrics", diagrams.metrics],
+  ];
+
   let renderSeq = 0;
+
+  function getTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function mermaidInitConfig() {
+    const dark = getTheme() === "dark";
+    if (dark) {
+      return {
+        startOnLoad: false,
+        theme: "dark",
+        securityLevel: "loose",
+        fontFamily: "JetBrains Mono, ui-monospace, monospace",
+        themeVariables: {
+          darkMode: true,
+          background: "#0f1318",
+          primaryColor: "#1e293b",
+          primaryTextColor: "#e8eaed",
+          primaryBorderColor: "#334155",
+          lineColor: "#64748b",
+          secondaryColor: "#13232a",
+          tertiaryColor: "#0f172a",
+          noteBkgColor: "#1a222d",
+          noteTextColor: "#94a3b8",
+          actorBkg: "#1a222d",
+          actorBorder: "#2dd4bf",
+          actorTextColor: "#e8eaed",
+          signalColor: "#94a3b8",
+        },
+      };
+    }
+    return {
+      startOnLoad: false,
+      theme: "neutral",
+      securityLevel: "loose",
+      fontFamily: "DM Sans, system-ui, sans-serif",
+      themeVariables: {
+        primaryColor: "#e0f2fe",
+        primaryTextColor: "#0f172a",
+        primaryBorderColor: "#7dd3fc",
+        lineColor: "#64748b",
+        secondaryColor: "#f1f5f9",
+        tertiaryColor: "#f8fafc",
+        noteBkgColor: "#fef9c3",
+        noteTextColor: "#713f12",
+        actorBkg: "#f8fafc",
+        actorBorder: "#0d9488",
+        actorTextColor: "#0f172a",
+        signalColor: "#475569",
+      },
+    };
+  }
 
   async function mountDiagram(containerId, definition) {
     const el = document.getElementById(containerId);
@@ -96,35 +156,21 @@
       el.innerHTML = svg;
     } catch (e) {
       el.innerHTML =
-        '<p style="color:#f87171;padding:1rem;font-family:var(--mono);font-size:0.85rem;">Diagram error: ' +
+        '<p style="color:#dc2626;padding:1rem;font-family:var(--mono);font-size:0.85rem;">Diagram error: ' +
         String(e.message || e) +
         "</p>";
     }
   }
 
-  function initMermaid() {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: "dark",
-      securityLevel: "loose",
-      fontFamily: "JetBrains Mono, ui-monospace, monospace",
-      themeVariables: {
-        darkMode: true,
-        background: "#0f1318",
-        primaryColor: "#1e293b",
-        primaryTextColor: "#e8eaed",
-        primaryBorderColor: "#334155",
-        lineColor: "#64748b",
-        secondaryColor: "#13232a",
-        tertiaryColor: "#0f172a",
-        noteBkgColor: "#1a222d",
-        noteTextColor: "#94a3b8",
-        actorBkg: "#1a222d",
-        actorBorder: "#2dd4bf",
-        actorTextColor: "#e8eaed",
-        signalColor: "#94a3b8",
-      },
-    });
+  async function renderAllDiagrams() {
+    mermaid.initialize(mermaidInitConfig());
+    for (const [id, def] of diagramIds) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = "";
+    }
+    for (const [id, def] of diagramIds) {
+      await mountDiagram(id, def);
+    }
   }
 
   function setupTabs() {
@@ -179,21 +225,15 @@
           }
         });
       },
-      { rootMargin: "-40% 0px -45% 0px", threshold: [0, 0.1, 0.25] }
+      { rootMargin: "-38% 0px -42% 0px", threshold: [0, 0.1, 0.25] }
     );
     sections.forEach((s) => obs.observe(s));
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    initMermaid();
+    window.kitekvOnThemeChange = renderAllDiagrams;
     setupTabs();
     setupNavHighlight();
-
-    await mountDiagram("diagram-overview", diagrams.overview);
-    await mountDiagram("diagram-get", diagrams.get);
-    await mountDiagram("diagram-set", diagrams.set);
-    await mountDiagram("diagram-startup", diagrams.startup);
-    await mountDiagram("diagram-ttl", diagrams.ttl);
-    await mountDiagram("diagram-metrics", diagrams.metrics);
+    await renderAllDiagrams();
   });
 })();

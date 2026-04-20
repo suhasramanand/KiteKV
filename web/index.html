@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KiteKV — architecture & flows</title>
+    <title>KiteKV — how it works</title>
     <meta
       name="description"
-      content="Visual tour of KiteKV: RESP2 over TCP, in-memory store with TTL, optional AOF, and Prometheus metrics."
+      content="A friendly visual tour of KiteKV: what it does in plain language, then the technical flows for engineers."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,212 +14,376 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("kitekv-theme");
+          if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <a class="brand" href="#">
+      <a class="brand" href="#top">
         <svg class="brand-mark" width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3 L29 27 L16 18 L3 27 Z" fill="#2dd4bf" opacity="0.95" />
-          <path d="M16 8 L24 24 L16 19 L8 24 Z" fill="#0c0f14" opacity="0.35" />
+          <path d="M16 3 L29 27 L16 18 L3 27 Z" fill="currentColor" />
+          <path class="brand-mark-inner" d="M16 8 L24 24 L16 19 L8 24 Z" />
         </svg>
         KiteKV
       </a>
-      <nav aria-label="Page">
+      <nav aria-label="Page sections">
         <ul class="nav-links">
-          <li><a href="#glance">Capabilities</a></li>
-          <li><a href="#process">Process</a></li>
+          <li><a href="#glance">What it does</a></li>
+          <li><a href="#resume">Engineering</a></li>
+          <li><a href="#words">Key words</a></li>
+          <li><a href="#process">Inside the app</a></li>
           <li><a href="#flows">Flows</a></li>
-          <li><a href="#persistence">AOF</a></li>
-          <li><a href="#config">Config</a></li>
-          <li><a href="#run">Run</a></li>
+          <li><a href="#persistence">Saving to disk</a></li>
+          <li><a href="#config">Settings</a></li>
+          <li><a href="#run">Try it</a></li>
+          <li><a href="docs/index.html">Docs</a></li>
+          <li><a href="docs/metrics.html">Metrics</a></li>
         </ul>
       </nav>
+      <div class="header-right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">Dark mode</button>
+      </div>
     </header>
 
     <main id="main">
       <section class="hero" id="top">
-        <div class="hero-badge">Single binary · Learning-friendly</div>
-        <h1>A small Redis-shaped key-value server you can actually read</h1>
+        <div class="hero-badge">Single binary · Documented end-to-end</div>
+        <h1>A tiny database-like server you can actually read the code for</h1>
+        <p class="hero-plain">
+          <strong>In plain terms:</strong> KiteKV keeps a <em>lookup table in memory</em> (names → values). Programs on the network can
+          <strong>set</strong>, <strong>get</strong>, or <strong>delete</strong> entries. You can optionally <strong>append every change to a log file</strong> so after a restart it can
+          rebuild that table. It also exposes <strong>health-style numbers</strong> for monitoring tools—if you turn that on.
+        </p>
         <p class="hero-lead">
-          TCP and RESP2 on the wire, a mutex-backed store with TTL, optional append-only persistence, and a scrape-friendly
-          <code style="font-family: var(--mono); font-size: 0.95em">/metrics</code> endpoint—visualized here so the moving parts click.
+          <strong>For engineers:</strong> TCP + RESP2 (Redis-shaped wire protocol), <code>sync.RWMutex</code> store with TTL, optional framed AOF,
+          Prometheus text on <code>GET /metrics</code>. The diagrams below match the architecture docs.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/suhasramanand/KiteKV" rel="noopener noreferrer" target="_blank">View on GitHub</a>
-          <a class="btn btn-ghost" href="#flows">Explore flows</a>
+          <a class="btn btn-ghost" href="#flows">See the flows</a>
+        </div>
+      </section>
+
+      <section class="section" id="resume">
+        <div class="section-head">
+          <h2>Engineering highlights</h2>
+          <p>A compact system with explicit trade-offs, clear boundaries, and measurable behavior—documented like an infrastructure component.</p>
+        </div>
+        <div class="callout tech-stack">
+          <strong>Tech stack</strong>
+          <div class="tech-stack-row" aria-label="Tech stack">
+            <span class="tech-pill">Go</span>
+            <span class="tech-pill">net (TCP)</span>
+            <span class="tech-pill">RESP2</span>
+            <span class="tech-pill">bufio</span>
+            <span class="tech-pill">sync.RWMutex</span>
+            <span class="tech-pill">AOF / WAL</span>
+            <span class="tech-pill">Prometheus /metrics</span>
+            <span class="tech-pill">pprof-ready</span>
+            <span class="tech-pill">slog</span>
+            <span class="tech-pill">Go test + integration</span>
+            <span class="tech-pill">Mermaid</span>
+            <span class="tech-pill">Vercel</span>
+          </div>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🧵</div>
+            <h3>Network + concurrency</h3>
+            <p class="card-plain">TCP server with one goroutine per connection, timeouts, and a max-connection semaphore.</p>
+            <p class="card-tech"><strong>Focus:</strong> net.Conn lifecycle, deadlines, backpressure, safe shutdown. <a href="docs/protocol.html">Protocol docs →</a></p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🧾</div>
+            <h3>Protocol parsing</h3>
+            <p class="card-plain">Redis-shaped commands so <code>redis-cli</code> can talk to it.</p>
+            <p class="card-tech"><strong>Technical:</strong> RESP2 array-of-bulk-strings decoder/encoder. <a href="docs/reference.html">Command reference →</a></p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⏳</div>
+            <h3>TTL semantics</h3>
+            <p class="card-plain">Keys can expire; idle expired keys don’t live forever.</p>
+            <p class="card-tech"><strong>Technical:</strong> lazy expiry on reads + background sweeper; Redis-shaped <code>TTL</code>/<code>EXPIRE</code> replies.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">📓</div>
+            <h3>Durability trade-offs</h3>
+            <p class="card-plain">Optional append-only log with explicit fsync modes.</p>
+            <p class="card-tech"><strong>Technical:</strong> framed WAL (<code>KTA1</code> + length + RESP payload), replay + truncate tail. <a href="docs/reliability.html">Reliability →</a></p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🩺</div>
+            <h3>Observability</h3>
+            <p class="card-plain">Counters and histograms you can scrape like a real service.</p>
+            <p class="card-tech"><strong>Technical:</strong> Prometheus text on <code>GET /metrics</code>, request + AOF append histograms. <a href="docs/metrics.html">Metrics &amp; charts →</a></p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🧪</div>
+            <h3>Testing + benchmarking</h3>
+            <p class="card-plain">Integration tests hit the real TCP listener; benchmarks cover store/protocol/TCP.</p>
+            <p class="card-tech"><strong>Artifacts:</strong> coverage + benchmark write-up and graphs. <a href="docs/performance.html">Performance →</a> · <a href="docs/roadmap.html">Roadmap →</a></p>
+          </article>
+        </div>
+        <div class="callout">
+          <strong>Docs hub:</strong> browse deeper pages under <a href="docs/index.html">Documentation</a> (protocol, reliability, performance, roadmap, ADRs, limitations).
         </div>
       </section>
 
       <section class="section" id="glance">
         <div class="section-head">
-          <h2>At a glance</h2>
-          <p>Four ideas to hold in your head before you dive into sequence diagrams.</p>
+          <h2>What it does — four building blocks</h2>
+          <p>Each card starts simple, then names the technical piece underneath.</p>
         </div>
         <div class="card-grid">
           <article class="card">
             <div class="card-icon" aria-hidden="true">📡</div>
-            <h3>TCP + RESP2</h3>
-            <p>Clients speak the same bulk-string command arrays Redis uses. One goroutine per connection, read/write deadlines.</p>
+            <h3>Talking to clients</h3>
+            <p class="card-plain">Other programs connect over the network and send commands in a standard text format many Redis tools already speak.</p>
+            <p class="card-tech"><strong>Technical:</strong> TCP listener, per-connection goroutine, RESP2 decode/encode, read/write timeouts.</p>
           </article>
           <article class="card">
             <div class="card-icon" aria-hidden="true">🗃️</div>
-            <h3>Store + TTL</h3>
-            <p>In-memory map with optional expiry. Lazy delete on reads plus a background sweeper so idle keys do not linger forever.</p>
+            <h3>Remembering values</h3>
+            <p class="card-plain">The “database” is really a fast in-memory table. Entries can disappear on their own after a time you set (like milk with an expiry date).</p>
+            <p class="card-tech"><strong>Technical:</strong> <code>map[string]Value</code>, TTL, lazy expiry on reads + background sweeper, optional <code>max_keys</code> eviction.</p>
           </article>
           <article class="card">
             <div class="card-icon" aria-hidden="true">💾</div>
-            <h3>Optional AOF</h3>
-            <p>Framed <code style="font-family: var(--mono); font-size: 0.85em">KTA1</code> records append mutating commands. Replay before accepting traffic.</p>
+            <h3>Optional saving</h3>
+            <p class="card-plain">If you turn it on, each important change is appended to a log file so a restart can replay history—like replaying a diary.</p>
+            <p class="card-tech"><strong>Technical:</strong> Framed AOF (<code>KTA1</code> + length + RESP payload), configurable <code>fsync</code>, startup replay with tail truncate.</p>
           </article>
           <article class="card">
             <div class="card-icon" aria-hidden="true">📈</div>
-            <h3>Prometheus text</h3>
-            <p>Turn on <code style="font-family: var(--mono); font-size: 0.85em">KITEKV_METRICS_ADDR</code> for counters, gauges, latency and AOF-append histograms.</p>
+            <h3>Optional monitoring</h3>
+            <p class="card-plain">Operations teams often want counters and latency charts. You can expose a simple metrics page another tool scrapes on a schedule.</p>
+            <p class="card-tech"><strong>Technical:</strong> <code>KITEKV_METRICS_ADDR</code> → <code>GET /metrics</code> Prometheus text, histograms for request and AOF append time.</p>
           </article>
         </div>
       </section>
 
+      <section class="section" id="words">
+        <div class="section-head">
+          <h2>Key words — quick glossary</h2>
+          <p>Skim this if a term in the diagrams or docs is unfamiliar.</p>
+        </div>
+        <dl class="glossary">
+          <dt>TCP</dt>
+          <dd>The standard way two programs talk over a network: reliable, ordered bytes. KiteKV listens on a port (often 6379) like a phone line for apps.</dd>
+          <dt>RESP2</dt>
+          <dd><strong>REdis Serialization Protocol</strong> (version 2)—a simple text format for commands and replies. “Redis-shaped” means many Redis clients work unchanged.</dd>
+          <dt>TTL (time to live)</dt>
+          <dd>How long a key should live before it is treated as gone. KiteKV removes expired keys when someone reads them, and also sweeps them in the background.</dd>
+          <dt>AOF (append-only file)</dt>
+          <dd>A growing log of write commands. After a crash, the server reads the log from the beginning to rebuild memory—slower start if the log is huge, but simple to reason about.</dd>
+          <dt>Prometheus / metrics</dt>
+          <dd>Prometheus is a popular monitoring system. KiteKV can print numbers in the format it expects on a separate small HTTP port—not the same port as Redis traffic.</dd>
+          <dt>Goroutine</dt>
+          <dd>Go’s lightweight thread. Each client connection runs mostly in its own goroutine so one slow client does not block the whole world.</dd>
+        </dl>
+      </section>
+
       <section class="section" id="process">
         <div class="section-head">
-          <h2>Inside one OS process</h2>
-          <p>Everything below runs together in <strong>kitekvd</strong>—no sidecars required for the teaching stack.</p>
+          <h2>Inside one running program</h2>
+          <p>All of this lives in a single process named <strong>kitekvd</strong>—no extra helper containers required for the teaching stack.</p>
         </div>
-        <div class="process-strip" role="img" aria-label="Data flow from client to disk">
-          <div class="process-node"><strong>Clients</strong><span>redis-cli, apps</span></div>
-          <div class="process-node"><strong>TCP</strong><span>listener + sem</span></div>
-          <div class="process-node"><strong>RESP</strong><span>decode / encode</span></div>
-          <div class="process-node"><strong>Store</strong><span>map + TTL</span></div>
-          <div class="process-node"><strong>AOF</strong><span>optional disk</span></div>
-          <div class="process-node"><strong>Metrics</strong><span>HTTP scrape</span></div>
+        <div class="process-strip" role="img" aria-label="Flow from people and apps to storage">
+          <div class="process-node">
+            <strong>People &amp; apps</strong>
+            <span class="process-plain">Send commands</span>
+            <span class="process-tech">redis-cli, services</span>
+          </div>
+          <div class="process-node">
+            <strong>Network door</strong>
+            <span class="process-plain">Accepts connections</span>
+            <span class="process-tech">TCP + limits</span>
+          </div>
+          <div class="process-node">
+            <strong>Translator</strong>
+            <span class="process-plain">Turns bytes into commands</span>
+            <span class="process-tech">RESP2 codec</span>
+          </div>
+          <div class="process-node">
+            <strong>Memory table</strong>
+            <span class="process-plain">Stores keys &amp; values</span>
+            <span class="process-tech">map + TTL lock</span>
+          </div>
+          <div class="process-node">
+            <strong>Disk log</strong>
+            <span class="process-plain">Optional diary of writes</span>
+            <span class="process-tech">AOF file</span>
+          </div>
+          <div class="process-node">
+            <strong>Stats page</strong>
+            <span class="process-plain">Optional health numbers</span>
+            <span class="process-tech">HTTP /metrics</span>
+          </div>
         </div>
       </section>
 
       <section class="section" id="flows">
         <div class="section-head">
-          <h2>Flows</h2>
-          <p>Same stories as the architecture docs—pick a tab to see the sequence or flowchart rendered live.</p>
+          <h2>How work moves through the system</h2>
+          <p>Pick a tab. Each starts with a short plain-English summary, then a diagram, then optional technical detail you can expand.</p>
         </div>
 
         <div class="flow-tabs" role="tablist" aria-label="Architecture flows">
-          <button type="button" class="flow-tab" role="tab" aria-selected="true" aria-controls="panel-overview" id="tab-overview" tabindex="0">Overview</button>
-          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-get" id="tab-get" tabindex="-1">GET</button>
-          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-set" id="tab-set" tabindex="-1">SET</button>
-          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-startup" id="tab-startup" tabindex="-1">Startup</button>
-          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-ttl" id="tab-ttl" tabindex="-1">TTL</button>
+          <button type="button" class="flow-tab" role="tab" aria-selected="true" aria-controls="panel-overview" id="tab-overview" tabindex="0">Big picture</button>
+          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-get" id="tab-get" tabindex="-1">Read a key</button>
+          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-set" id="tab-set" tabindex="-1">Write a key</button>
+          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-startup" id="tab-startup" tabindex="-1">After restart</button>
+          <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-ttl" id="tab-ttl" tabindex="-1">Expiry</button>
           <button type="button" class="flow-tab" role="tab" aria-selected="false" aria-controls="panel-metrics" id="tab-metrics" tabindex="-1">Metrics</button>
         </div>
 
         <div id="panel-overview" class="flow-panel is-active" role="tabpanel" aria-labelledby="tab-overview" aria-hidden="false">
+          <p class="plain-summary">Clients and the server are separate programs; they shake hands over TCP. Inside the server, one module speaks the wire format, another holds data, another touches disk if enabled, and another serves monitoring on HTTP.</p>
           <div class="diagram-wrap" id="diagram-overview"></div>
-          <div class="flow-copy">
-            <p>External clients talk RESP2 to the listener. The protocol package decodes commands; the store owns data and talks to the AOF writer; metrics HTTP is separate from the Redis port.</p>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <p>External clients use RESP2 to the TCP listener. <code>internal/protocol</code> decodes; <code>internal/store</code> owns state and AOF append; <code>/metrics</code> is a separate HTTP listener.</p>
+            </div>
+          </details>
         </div>
 
         <div id="panel-get" class="flow-panel" role="tabpanel" aria-labelledby="tab-get" aria-hidden="true">
+          <p class="plain-summary">You ask for a key by name. The server looks it up in memory and sends the value back—or says it does not exist or is expired.</p>
           <div class="diagram-wrap" id="diagram-get"></div>
-          <div class="flow-copy">
-            <ul>
-              <li>Read deadline wraps each command read.</li>
-              <li><code>GET</code> usually takes <code>RLock</code>; lazy expiry may promote to <code>Lock</code> to delete a stale key.</li>
-              <li>Reply is a bulk string or null bulk for missing / expired.</li>
-            </ul>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <ul>
+                <li>Per-command read deadline on the connection.</li>
+                <li><code>GET</code> uses <code>RLock</code> on the happy path; lazy expiry may take <code>Lock</code> to delete a stale key.</li>
+                <li>Reply: bulk string or null bulk for missing / expired.</li>
+              </ul>
+            </div>
+          </details>
         </div>
 
         <div id="panel-set" class="flow-panel" role="tabpanel" aria-labelledby="tab-set" aria-hidden="true">
+          <p class="plain-summary">You store a name and value. The server updates memory, and—if logging is on—appends that change to the disk diary before saying OK.</p>
           <div class="diagram-wrap" id="diagram-set"></div>
-          <div class="flow-copy">
-            <ul>
-              <li>Under <code>Lock</code>: optional eviction if <code>max_keys</code> is full and the key is new.</li>
-              <li>Then mutate map and append framed <code>SET</code> to AOF when persistence is on.</li>
-              <li><code>fsync</code> policy decides how hard you hit the disk before returning <code>+OK</code>.</li>
-            </ul>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <ul>
+                <li>Under <code>Lock</code>: optional eviction when <code>max_keys</code> is reached and the key is new.</li>
+                <li>Append framed <code>SET</code> to AOF in the same critical section when persistence is enabled.</li>
+                <li><code>appendfsync</code> controls how often the OS is asked to flush disk.</li>
+              </ul>
+            </div>
+          </details>
         </div>
 
         <div id="panel-startup" class="flow-panel" role="tabpanel" aria-labelledby="tab-startup" aria-hidden="true">
+          <p class="plain-summary">When the program starts again, it can read the log file from the beginning and replay each saved command into an empty in-memory table—only then does it open the door for new clients.</p>
           <div class="diagram-wrap" id="diagram-startup"></div>
-          <div class="flow-copy">
-            <ul>
-              <li>Offset-based replay avoids losing sync on a partial tail after a crash.</li>
-              <li>Truncates incomplete tail; skips frames that are not decodable RESP commands.</li>
-              <li>Listener starts only after replay finishes.</li>
-            </ul>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <ul>
+                <li>Offset-based reads avoid losing sync on a truncated tail after a crash.</li>
+                <li>Incomplete tail is truncated; undecodable frames are skipped.</li>
+                <li>TCP accept begins only after replay completes.</li>
+              </ul>
+            </div>
+          </details>
         </div>
 
         <div id="panel-ttl" class="flow-panel" role="tabpanel" aria-labelledby="tab-ttl" aria-hidden="true">
+          <p class="plain-summary">Expired entries are removed when someone tries to read them, and also by a background janitor that sweeps the table on a timer so forgotten keys do not sit in RAM forever.</p>
           <div class="diagram-wrap" id="diagram-ttl"></div>
-          <div class="flow-copy">
-            <p>Two complementary paths: readers lazily drop expired keys; the sweeper periodically scans so cold keys do not stick around forever.</p>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <p>Lazy expiry on read-style commands plus <code>StartSweeper</code> periodic full scan; wall-clock <code>time.Time</code> based.</p>
+            </div>
+          </details>
         </div>
 
         <div id="panel-metrics" class="flow-panel" role="tabpanel" aria-labelledby="tab-metrics" aria-hidden="true">
+          <p class="plain-summary">Normal database traffic stays on the Redis-style TCP port. If enabled, a separate small web port answers “how busy is the server?” in a standard format for dashboards.</p>
           <div class="diagram-wrap" id="diagram-metrics"></div>
-          <div class="flow-copy">
-            <p>A separate HTTP server serves <code>GET /metrics</code> in Prometheus text format while TCP clients keep using the Redis port.</p>
-          </div>
+          <details class="tech-details">
+            <summary>Technical detail</summary>
+            <div class="flow-copy">
+              <p><code>KITEKV_METRICS_ADDR</code> starts an HTTP server with <code>GET /metrics</code> (Prometheus exposition 0.0.4 text), separate from the RESP TCP port.</p>
+            </div>
+          </details>
         </div>
       </section>
 
       <section class="section" id="persistence">
         <div class="section-head">
-          <h2>Append-only record</h2>
-          <p>Each record is self-contained—no relying on newlines inside bulk strings.</p>
+          <h2>One line in the disk diary</h2>
+          <p>Each saved command is wrapped so the file parser always knows where one record ends—even if the data inside contains line breaks.</p>
         </div>
+        <p class="plain-summary" style="margin-bottom: 1rem">Think: <strong>magic label</strong> (“this is KiteKV data”), <strong>length</strong>, then <strong>payload bytes</strong> that themselves contain the command in Redis wire format.</p>
         <div class="record-visual" aria-hidden="true">
           <span class="record-chunk magic">KTA1</span>
           <span class="record-arrow">→</span>
-          <span class="record-chunk len">u32 BE length</span>
+          <span class="record-chunk len">4-byte length</span>
           <span class="record-arrow">→</span>
-          <span class="record-chunk payload">RESP *array* one command</span>
+          <span class="record-chunk payload">RESP command array</span>
         </div>
         <div class="callout">
-          <strong>Fsync modes</strong> — <code>always</code> syncs every append (slowest, strongest). <code>everysec</code> batches with a timer. <code>no</code> is fastest and weakest. See ADR 0005 in the repo for tradeoffs.
+          <strong>Disk flush modes (simple view)</strong> — <em>Always</em>: safest, slowest (wait for disk often). <em>Every second</em>: a balance many systems use. <em>No</em>: fastest, you trust the operating system to flush when it chooses. Engineers: see ADR 0005 in the repo for nuance.
         </div>
       </section>
 
       <section class="section" id="config">
         <div class="section-head">
-          <h2>Configuration</h2>
-          <p>Defaults ship in code; you can overlay a JSON file; environment always wins for keys you set.</p>
+          <h2>Settings</h2>
+          <p>Defaults are built in. You can add a JSON file for a team baseline. Environment variables override the file when both set the same knob.</p>
         </div>
         <div class="callout">
-          <strong>Order:</strong> built-in defaults → optional <code>-config</code> / <code>KITEKV_CONFIG</code> file → <code>KITEKV_*</code> env vars.
+          <strong>Order:</strong> defaults → optional <code>-config</code> / <code>KITEKV_CONFIG</code> file → <code>KITEKV_*</code> environment variables win.
         </div>
-        <p class="flow-copy"><code>KITEKV_MAX_KEYS</code> caps distinct keys; excess <code>SET</code>s evict another key (random by map iteration) and log <code>DEL</code> to the AOF when persistence is on.</p>
+        <p class="plain-summary"><strong>Max keys:</strong> If you set a cap, new inserts can bump out an existing key (not strict LRU—think “random eviction under pressure”). With logging on, that bump-out is written as a <code>DEL</code> so replay stays consistent.</p>
       </section>
 
       <section class="section" id="run">
         <div class="section-head">
-          <h2>Run it locally</h2>
-          <p>From the repository root (needs Go on your PATH).</p>
+          <h2>Try it on your machine</h2>
+          <p>You need <a href="https://go.dev/dl/">Go</a> installed. Commands run from the repository root.</p>
         </div>
         <pre class="code">go run ./cmd/kitekvd
 
 # Optional: metrics on :2112, JSON logs
 KITEKV_METRICS_ADDR=:2112 KITEKV_LOG_JSON=true go run ./cmd/kitekvd
 
-# Or serve this visual site (any static file server)
-cd web &amp;&amp; python3 -m http.server 8765</pre>
+# This visual site (from repo root)
+make web-serve
+# then open http://localhost:8765</pre>
       </section>
 
       <footer class="footer">
         <div class="footer-links">
-          <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/adr" rel="noopener noreferrer" target="_blank">ADRs</a>
-          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/metrics.md" rel="noopener noreferrer" target="_blank">Benchmarks &amp; metrics doc</a>
+          <a href="docs/index.html">Documentation</a>
+          <a href="docs/metrics.html">Metrics &amp; charts</a>
+          <a href="https://github.com/suhasramanand/KiteKV/tree/main/docs/adr" rel="noopener noreferrer" target="_blank">Architecture decisions (ADRs)</a>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/metrics.md" rel="noopener noreferrer" target="_blank">Benchmarks &amp; metrics write-up</a>
           <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/architecture/data-flow.md" rel="noopener noreferrer" target="_blank">Data flow (markdown)</a>
         </div>
-        <span>KiteKV — educational, not a production Redis replacement.</span>
+        <span>KiteKV is intentionally small and not a drop-in production replacement for Redis.</span>
       </footer>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
     <script src="app.js"></script>
+    <script src="common-theme.js"></script>
   </body>
 </html>

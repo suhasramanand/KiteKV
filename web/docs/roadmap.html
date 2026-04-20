@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roadmap — KiteKV</title>
+    <meta name="description" content="A credible evolution plan: correctness, allocations, observability, persistence depth, concurrency, and load testing." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../docs.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("kitekv-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="docs-topbar-host" class="docs-topbar-host"></div>
+    <div class="docs-layout">
+      <aside class="docs-sidebar"><div id="docs-sidebar-host"></div></aside>
+      <main id="main" class="docs-main doc-prose">
+        <h1>Roadmap</h1>
+        <p class="doc-lead">
+          The roadmap is written like an infrastructure repo: <strong>correctness first</strong>, then performance and operational polish. This makes the project read like a “proper Redis/Go page” rather than a demo.
+        </p>
+
+        <h2>Where it is today</h2>
+        <ul>
+          <li>RESP2 subset with <code>redis-cli</code> interoperability for core commands.</li>
+          <li>In-memory store with TTL + optional <code>max_keys</code> random eviction.</li>
+          <li>Framed AOF with replay + tail truncate behavior.</li>
+          <li>Prometheus text metrics and a benchmarks/coverage snapshot.</li>
+        </ul>
+
+        <h2>Next upgrades that add the most credibility</h2>
+        <ol>
+          <li><strong>Correctness</strong>: stricter RESP edge cases, fuzzing, and failure-mode tests (AOF tail, corrupt frames).</li>
+          <li><strong>Allocation story</strong>: reduce <code>B/op</code> and <code>allocs/op</code> in decoder/encoder paths with pooling and reuse.</li>
+          <li><strong>Persistence depth</strong>: compaction (AOF rewrite) or snapshot + tail replay.</li>
+          <li><strong>Concurrency</strong>: sharded store under evidence (benchmarks), not premature complexity.</li>
+          <li><strong>Realistic load</strong>: p50/p95/p99 under multi-client workloads and different fsync modes.</li>
+        </ol>
+
+        <div class="doc-callout">
+          <strong>Full roadmap (source)</strong>
+          <a href="https://github.com/suhasramanand/KiteKV/blob/main/docs/roadmap.md" rel="noopener noreferrer" target="_blank">docs/roadmap.md →</a>
+        </div>
+      </main>
+    </div>
+    <script src="../docs-nav.js"></script>
+    <script src="../common-theme.js"></script>
+  </body>
+</html>
